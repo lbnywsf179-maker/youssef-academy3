@@ -1,0 +1,58 @@
+-- PostgreSQL foundation. Run this in the Render PostgreSQL database.
+CREATE TABLE IF NOT EXISTS admins (
+  id BIGSERIAL PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS students (
+  id BIGSERIAL PRIMARY KEY,
+  code TEXT NOT NULL UNIQUE,
+  full_name TEXT NOT NULL,
+  stage TEXT NOT NULL,
+  track TEXT,
+  password_hash TEXT NOT NULL,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS lessons (
+  id BIGSERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  group_name TEXT NOT NULL,
+  url TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS resources (
+  id BIGSERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  group_name TEXT NOT NULL,
+  url TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS exams (
+  id BIGSERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  group_name TEXT NOT NULL,
+  questions JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS exam_results (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT REFERENCES students(id) ON DELETE SET NULL,
+  exam_id BIGINT REFERENCES exams(id) ON DELETE SET NULL,
+  score INTEGER NOT NULL,
+  total INTEGER NOT NULL,
+  answers JSONB NOT NULL DEFAULT '[]'::jsonb,
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS login_logs (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT REFERENCES students(id) ON DELETE SET NULL,
+  occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
